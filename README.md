@@ -1,36 +1,138 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# پروژهٔ اول هوش مصنوعی: عامل Yahtzee
 
-## Getting Started
+پیاده‌سازی TypeScript و Next.js مطابق صورت‌مسئلهٔ هشت‌صفحه‌ای «پروژه اول.pdf». رابط فارسی و ساده است؛ منطق امتیازدهی، بازی، جستجو، مسابقه و ارزیابی از رابط جدا شده‌اند. هیچ API هوش مصنوعی، حساب کاربری، دیتابیس یا سرویس بیرونی برای اجرای بازی لازم نیست.
 
-First, run the development server:
+## اجرای محلی
+
+Node.js نسخهٔ ۲۴ پیشنهاد می‌شود؛ اسکریپت‌های TypeScript از اجرای مستقیم TypeScript در Node استفاده می‌کنند.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run dev -- --hostname 127.0.0.1
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+سپس [localhost:3000](http://localhost:3000) را باز کنید. در PowerShell اگر اجرای `npm.ps1` ممنوع بود، به‌جای `npm` از `npm.cmd` استفاده کنید؛ نیازی به تغییر سیاست امنیتی سیستم نیست.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```powershell
+npm.cmd run dev -- --hostname 127.0.0.1
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+اجرای نسخهٔ تولید:
 
-## Learn More
+```bash
+npm run build
+npm run start -- --hostname 127.0.0.1
+```
 
-To learn more about Next.js, take a look at the following resources:
+### کار با صفحه
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **بازی جدید:** بذر را تعیین و بازی را بازنشانی می‌کند. بذر یکسان و تصمیم‌های یکسان، نتیجهٔ یکسان دارند.
+- **بازی دستی:** برای نگه‌داشتن/آزادکردن روی تاس بزنید، تاس‌های آزاد را بریزید یا امتیاز را در جدول ثبت کنید. انتخاب تاس‌های نگه‌داشته‌شده بین پرتاب‌ها قابل تغییر است. ثبت صفر هم مجاز است.
+- **پیشنهاد عامل:** تصمیم و آمار جستجو را نشان می‌دهد؛ بازی را جلو نمی‌برد.
+- **یک تصمیم عامل:** یک پرتاب مجدد یا یک ثبت امتیاز را اجرا می‌کند.
+- **اجرای خودکار تا پایان:** بازی کامل را بدون دخالت اجرا می‌کند. توقف جلوی اعمال پاسخ معوق و تصمیم‌های بعدی را می‌گیرد؛ محاسبهٔ کوتاهِ درحال‌اجرای سرور ممکن است تمام شود.
+- **تاریخچه:** تاس‌ها، تصمیم، دور، پرتاب و امتیاز را نمایش می‌دهد؛ JSON قابل دریافت است.
+- **ارزیابی:** هر چهار نسخه را روی بذرهای مشترک اجرا و امتیاز، زمان و گره‌ها را ثبت می‌کند. اعداد پس از توقف زودهنگام، نتایج ناقص‌اند.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+اطلاعات صفحه در حافظهٔ همان تب است و با بازخوانی صفحه پاک می‌شود؛ برای نگهداری از خروجی JSON استفاده کنید.
 
-## Deploy on Vercel
+## قواعد پیاده‌شده
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+بازی ۱۳ دور، ۵ تاس و حداکثر ۳ پرتاب در هر دور دارد. بعد از هر پرتاب می‌توان امتیاز ثبت کرد؛ بعد از پرتاب سوم ثبت اجباری است. هر دور دقیقاً یک خانه مصرف می‌شود و `null` با صفر متفاوت است.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| خانه | امتیاز |
+| --- | --- |
+| `ones` تا `sixes` | مجموع تاس‌های همان عدد |
+| `three_of_a_kind` / `four_of_a_kind` | با حداقل ۳ / ۴ تاس برابر، مجموع همهٔ تاس‌ها |
+| `full_house` | دقیقاً گروه‌های ۳ و ۲ از دو عدد متفاوت: ۲۵ |
+| `small_straight` | وجود ۴ عدد متوالی، تاس پنجم آزاد: ۳۰ |
+| `large_straight` | ۵ عدد متوالی: ۴۰ |
+| `yahtzee` | ۵ تاس برابر: ۵۰ |
+| `chance` | مجموع همهٔ تاس‌ها |
+
+پاداش بخش بالا برای مجموع حداقل ۶۳ برابر ۳۵ است؛ سه تاس از تک‌تک اعداد لازم نیست. پنج تاس برابر در حالت عادی فول‌هاوس نیست.
+
+وقتی خانهٔ یاتزی قبلاً پر شده باشد، قانون جوکر در یاتزی مجدد فعال است:
+
+1. اگر خانهٔ بالایی متناظر خالی است، فقط همان مجاز است.
+2. اگر پر است، یکی از خانه‌های خالی پایین انتخاب می‌شود؛ فول‌هاوس ۲۵، کوچک ۳۰ و بزرگ ۴۰ می‌گیرند، سه/چهار همسان و شانس مجموع تاس‌ها.
+3. اگر همهٔ خانه‌های پایین پرند، در یک خانهٔ خالی دیگرِ بالا صفر ثبت می‌شود.
+
+پاداش ۱۰۰ فقط با یاتزی قبلی ۵۰ داده می‌شود. با یاتزی قبلی صفر، جوکر برقرار است ولی پاداش نداریم. وقتی یاتزی خالی است، قواعد معمول برقرارند. پاداش فقط هنگام ثبت امتیازِ دور افزوده می‌شود، نه هر بار مشاهدهٔ تاس‌ها.
+
+## عامل و فایل‌ها
+
+| فایل | مسئولیت |
+| --- | --- |
+| `lib/yahtzee.ts` | قواعد، امتیاز، جوکر، اعتبارسنجی ورودی و عمل |
+| `lib/search.ts` | Expectimax، احتمال دقیق، هرس، هیوریستیک و آمار |
+| `lib/game.ts` | محیط بازی، تاس‌های قابل‌بازتولید، تاریخچه و اجرای کامل |
+| `app/page.tsx` | رابط سادهٔ فارسی |
+| `app/api/agent/route.ts` | تصمیم عامل برای یک وضعیت |
+| `app/api/benchmark/route.ts` | اجرای یک بازی برای ارزیابی |
+| `scripts/agent.ts` | رابط مستقل JSON Lines مسابقه |
+| `scripts/benchmark.ts` | مقایسهٔ چهار نسخه و تولید CSV/JSON |
+| `tests/` | تست قواعد، احتمال، جستجو و پروتکل |
+| `scripts/smoke.ts` | آزمون HTTP روی سرور درحال‌اجرا |
+
+جستجو تا پایان **دور جاری** پیش می‌رود، یعنی صفر تا دو پرتاب مجدد؛ سپس ارزش دورهای آینده با هیوریستیک تخمین زده می‌شود. همهٔ برآمدهای تاس با احتمال چندجمله‌ای دقیق بررسی می‌شوند؛ نمونه‌گیری وجود ندارد. شاخه‌های نگه‌داشتنِ معادل با شمارش تعداد هر وجه نمایش داده می‌شوند. هرس واقعی با کران بالای امیدریاضی و حذف عمل مغلوبِ نگه‌داشتن همهٔ تاس‌ها انجام می‌شود. توضیح ریاضی، وزن‌ها، پیچیدگی و محدودیت‌ها در [گزارش فنی](docs/REPORT.md) آمده است.
+
+## آزمون و ارزیابی
+
+```bash
+npm test
+npm run lint
+npm run build
+node --experimental-strip-types scripts/smoke.ts
+npm run benchmark -- 50 1000
+```
+
+آزمون `smoke.ts` به سرور فعال در پورت ۳۰۰۰ نیاز دارد؛ با متغیر محیطی `BASE_URL` می‌توان نشانی را تغییر داد. بقیهٔ تست‌ها بدون سرور هستند. دستور benchmark به‌ترتیب تعداد بازی **برای هر نسخه** و بذر شروع را می‌گیرد و فایل‌های `reports/benchmark.json` و `reports/benchmark.csv` را بازنویسی می‌کند.
+
+نتیجهٔ اندازه‌گیری ثبت‌شده، ۵۰ بازی برای هر نسخه و بذرهای ۱۰۰۰ تا ۱۰۴۹:
+
+| نسخه | میانگین امتیاز | میانگین زمان بازی (ms) | میانگین گره / ارزیابی |
+| --- | ---: | ---: | ---: |
+| کامل | ۲۶۱٫۱۶ | ۶۹٫۹۳ | ۲٬۳۳۹٬۰۲۸ |
+| بدون هرس | ۲۶۱٫۱۶ | ۷۸٫۱۴ | ۳٬۴۳۷٬۸۶۵ |
+| هیوریستیک ساده | ۲۲۷٫۰۴ | ۵۳٫۳۲ | ۲٬۳۷۸٬۶۳۹ |
+| حریصانه | ۱۱۳٫۸۲ | ۰٫۱۲ | ۹۱ ارزیابی خانه |
+
+کارت نهایی کامل و بدون هرس در هر ۵۰ بذر یکسان بود. زمان‌ها وابسته به سیستم‌اند. دادهٔ هر بازی، تنظیمات و مشخصات سیستم در [خروجی JSON](reports/benchmark.json) و [خروجی CSV](reports/benchmark.csv) موجودند. گزارش متنی یک تصویر از همین اجرای ثبت‌شده است و با اجرای دوبارهٔ benchmark خودکار بازنویسی نمی‌شود.
+
+## رابط مسابقه
+
+از ریشهٔ پروژه، ارزیاب باید این فرمان را اجرا کند:
+
+```bash
+node --experimental-strip-types scripts/agent.ts
+```
+
+`npm run agent --silent` هم قابل استفاده است، ولی فرمان مستقیم Node برای ارزیاب مناسب‌تر است تا بنر npm وارد stdout نشود. هیچ وب‌سروری برای این حالت لازم نیست.
+
+هر درخواست یک JSON کامل در **یک خط** stdin است؛ هر پاسخ دقیقاً یک JSON در یک خط stdout است. نوشتن پاسخ بلافاصله انجام و callback جریان خروجی قبل از پردازش خط بعدی انتظار کشیده می‌شود. خطاها فقط در stderr نوشته می‌شوند. ورودی خراب پاسخ بازی معتبر ندارد و برنامه برای خط بعدی زنده می‌ماند. در مسابقه باید ورودی معتبر طبق قرارداد ارسال شود.
+
+نمونهٔ ورودی:
+
+```json
+{"version":1,"turn":1,"roll":1,"dice":[1,3,3,4,6],"scorecard":{"ones":null,"twos":null,"threes":null,"fours":null,"fives":null,"sixes":null,"three_of_a_kind":null,"four_of_a_kind":null,"full_house":null,"small_straight":null,"large_straight":null,"yahtzee":null,"chance":null},"upper_total":0,"yahtzee_bonus":0,"legal_categories":["ones","twos","threes","fours","fives","sixes","three_of_a_kind","four_of_a_kind","full_house","small_straight","large_straight","yahtzee","chance"]}
+```
+
+دو شکل ممکن پاسخ (صرفاً نمونهٔ قالب، نه پیش‌بینی پاسخ به ورودی بالا):
+
+```json
+{"action":"reroll","indices":[0,3]}
+{"action":"score","category":"threes"}
+```
+
+اندیس‌ها صفرمبنا، یکتا و بین ۰ و ۴ هستند. آرایهٔ خالی یک پرتاب مصرف می‌کند. در پرتاب سوم فقط امتیاز ثبت می‌شود. انتخاب خانه حتماً از `legal_categories` درخواست است؛ برآمدهای فرضی آینده طبق قواعد جوکر دوباره محاسبه می‌شوند. عامل مسابقه تاس واقعی نمی‌ریزد؛ تاس‌های درخواست را استفاده می‌کند. فقط محیط بازی محلی تاس تولید می‌کند. پاسخ هیچ فیلد اضافی ندارد.
+
+## تطبیق با صورت‌مسئله و تحویل
+
+ردیابی بندبه‌بند الزامات در [گزارش فنی](docs/REPORT.md#تطبیق-با-صورت‌مسئله) آمده است. مدل CSP اختیاری است و پیاده نشده؛ رابط مسابقهٔ امتیازی پیاده شده است. قالب نام تحویل طبق صورت‌مسئله:
+
+```text
+AI_Project1_[StudentId]_[FirstName]_[LastName]
+```
+
+شناسه و نام دانشجو در اختیار پروژه قرار نگرفته است؛ هنگام تحویل جایگزین شوند. پوشه‌های `node_modules`، `.next` و `tmp` جزو کد تحویل نیستند؛ `package-lock.json`، کد، تست‌ها، گزارش و خروجی‌های ارزیابی را نگه دارید.

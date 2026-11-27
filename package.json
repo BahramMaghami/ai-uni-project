@@ -2,11 +2,15 @@
   "name": "ai-project",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "agent": "node --experimental-strip-types scripts/agent.ts",
+    "benchmark": "node --experimental-strip-types scripts/benchmark.ts"
   },
   "dependencies": {
     "next": "16.4.6",
